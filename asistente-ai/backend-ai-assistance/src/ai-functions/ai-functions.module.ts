@@ -10,16 +10,19 @@ import { TextToAudioController } from './controllers/text-to-audio.controller';
 import { TextToAudioService } from './services/text-to-audio.service';
 import { AudioToTextController } from './controllers/audio-to-text.controller';
 import { AudioToTextService } from './services/audio-to-text.service';
+import { ImageGenerationController } from './controllers/image-generation.controller';
+import { ImageGenerationService } from './services/image-generation.service';
 
 @Module({
     imports: [CommonModule],
-    providers: [OrthographyCheckService, ProVsConDiscusserService, TranslateService, TextToAudioService, AudioToTextService],
+    providers: [OrthographyCheckService, ProVsConDiscusserService, TranslateService, TextToAudioService, AudioToTextService, ImageGenerationService],
     controllers: [
         OrthographyCheckController,
         ProVsConDiscusserController,
         TranslateController,
         TextToAudioController,
         AudioToTextController,
+        ImageGenerationController,
     ],
 })
 export class AiFunctionsModule {}

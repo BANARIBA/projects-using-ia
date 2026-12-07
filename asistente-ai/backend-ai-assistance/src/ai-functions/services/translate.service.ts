@@ -9,7 +9,7 @@ export class TranslateService {
         private readonly openAIService: OpenAiService,
     ) { }
 
-    public async generateTranslation({ prompt, lang }: GenerateTranslationDto) {
+    public async generateTranslation({ prompt }: GenerateTranslationDto) {
         const response = await this.openAIService.clientOpenAI.responses.create({
             model: 'gpt-5.6-luna',
             instructions:  `Quiero que traduzcas el prompt que te mandare, detectes el idioma y lo traduzcas al que quiero`,

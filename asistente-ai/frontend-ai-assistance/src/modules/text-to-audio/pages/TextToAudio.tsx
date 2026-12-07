@@ -69,7 +69,7 @@ export const TextToAudioPage = () => {
                 :
                 <GPTMessage text={message.text} key={index} />
             ) : (
-              <UserMessage key={index} text={message.text} />
+              <UserMessage key={index} text={message.text ?? 'Genera el audio del texto escrito a continuacion'} />
             ),
           )}
 

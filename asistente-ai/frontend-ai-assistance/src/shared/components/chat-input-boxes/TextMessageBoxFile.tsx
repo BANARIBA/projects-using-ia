@@ -2,7 +2,7 @@ import type React from "react";
 import { useRef, useState } from "react";
 
 interface Props {
-  onSendMessage: (message: string) => void;
+  onSendMessage: (message: string, file: File) => void;
   placeholder?: string;
   accept?: string;
 }
@@ -19,9 +19,11 @@ export const TextMessageBoxFile = ({
   const inputFileRef = useRef<HTMLInputElement>(null);
   const handleSendMessage = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!message || message.trim().length === 0) return;
-    onSendMessage(message);
+    // if (!message || message.trim().length === 0) return;
+    if (!selectedFile) return;
+    onSendMessage(message, selectedFile);
     setMessage("");
+    setSelectedFile(null);
   };
   return (
     <form
