@@ -33,7 +33,8 @@ import { openai } from '@ai-sdk/openai';
 // export const model = anthropic('claude-haiku-4-5');
 
 // OpenAI:
-export const model = openai('gpt-5.4-mini');
+export const model = openai('gpt-4o-mini');
+// export const model = openai('gpt-5.4-mini');
 // Para el planning pattern es necesario incrementar el razonamiento un poco mas fuerte pienso que falla
 // export const model = openai('gpt-5.6-luna');
 

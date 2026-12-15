@@ -23,7 +23,6 @@ export async function withoutToolUsePattern(): Promise<{
     return tracer.summary();
 }
 
-
 /*
     Implementando el patron tool use -> el tool/tools herramientas son lo que ocupamos para implementar el patron
     asi que vamos generando las herramientas una por una

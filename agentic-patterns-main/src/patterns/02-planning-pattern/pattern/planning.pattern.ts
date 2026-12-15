@@ -67,6 +67,7 @@ export async function withPlanningPattern () {
 
     // Fase 1: Planificacion y construir el plan
     const steps  = await buildPlan(tracer, MISSION, model);
+    // console.log(steps);
 
     // Fase 2: Ejecutar paso por paso
     const findinds: string[] = [];
@@ -86,6 +87,7 @@ export async function withPlanningPattern () {
         });
         findinds.push(`[${step.goal}]\n ${text.trim()}`);
     }
+    // console.log(findinds);
 
     // Fase 3: Sintetizar e integrar los pasos anteriores
     const { text: finalPlan } = await generateText({
@@ -101,7 +103,7 @@ export async function withPlanningPattern () {
         onStepEnd: tracer.onStepFinish,
     });
 
-    console.log('\n\nOperativo final: ', finalPlan.green);
+    console.log('\n\nOperativo final: ', finalPlan.red);
 
     return tracer.summary();
 }
