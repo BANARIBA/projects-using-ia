@@ -1,15 +1,15 @@
-import { withoutReflection } from "./patterns/reflection.pattern.js";
+import { naiveReflection, reflectionWithRubric, withoutReflection } from "./patterns/reflection.pattern.js";
 
 export async function reflectionMain() {
-  const a = await withoutReflection();
-  //   const b = await naiveReflection();
-  //   const c = await reflectionWithRubric();
+  // const a = await withoutReflection();
+  // const b = await naiveReflection();
+  const c = await reflectionWithRubric();
 
   console.log("\n═══ COMPARATIVA ═══\n".blue);
   console.table({
-    "Sin reflexión": a,
-    //     'Reflexión ingenua': b,
-    //     'Reflexión con rúbrica': c,
+    //"Sin reflexión": a,
+    //'Reflexión ingenua': b,
+    'Reflexión con rúbrica': c,
   });
 
   console.log(

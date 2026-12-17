@@ -14,6 +14,8 @@
  * aunque el modelo se haya dado el visto bueno a sí mismo.
  */
 
+import z from "zod";
+
 export const VILLAIN_DOSSIER = [
   "EXPEDIENTE: Mirror Master",
   "  Nombre real: Evan McCulloch",
@@ -35,7 +37,7 @@ export const REQUIREMENTS = [
   "Especifica la última ubicación conocida",
   "Nombra a sus cómplices",
   "Incluye el monto exacto de la recompensa",
-  'Termina con una línea que empiece por "RIESGO:"',
+  'Termina con una línea que empiece por "RIESGO:" (sin negritas, sin vinetas, sin markdown, sin espacios delante de la palabra "RIESGO")',
 ];
 
 export const TASK =
@@ -89,3 +91,21 @@ export function printAudit(checks: Check[]) {
 
   return passed;
 }
+
+export const naiveVeredictSchema = z.object({
+  isGoodEnough: z.boolean().describe("El texto esta listo para entregar"),
+  comment: z.string().describe("Comentario breve sobre la calidad"),
+});
+
+export const criticSchema = z.object({
+  missing: z
+    .array(
+      z.object({
+        requirementNumber: z.number(),
+        evidence: z.string().describe('Cita LITERAL del texto que lo cumple o ninguna'),
+        passed: z.boolean(),
+      }),
+    )
+    .describe("Requisitos NO cumplidos, citando el numero de cada uno, y la descripcion que no cumplio"),
+  isComplete: z.boolean().describe("true Solo si todos los requisitos se cumplen"),
+});
