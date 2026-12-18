@@ -5,9 +5,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { Brand } from './brand.entity';
+import { ProductImage } from './product-image.entity';
 
 @Entity({ name: 'products' })
 export class Product {
@@ -80,6 +82,9 @@ export class Product {
 
   @Column({ type: 'text', default : [], nullable: false, array: true })
   public tags: string[];
+
+  @OneToMany(() => ProductImage, (pi) => pi.product, { cascade: true })
+  images?: ProductImage[];
 
   @BeforeInsert()
   @BeforeUpdate()

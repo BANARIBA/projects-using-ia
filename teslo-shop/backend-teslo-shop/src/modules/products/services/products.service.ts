@@ -10,12 +10,15 @@ import {
 import { Brand } from '../entities/brand.entity';
 import { ErrorHandlerService } from 'src/common/services/error-handler.service';
 import { DateHelper } from 'src/common/helpers/change-date.helper';
+import { ProductImage } from '../entities/product-image.entity';
 
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectRepository(Product)
     private readonly productsRepo: Repository<Product>,
+    @InjectRepository(ProductImage)
+    private readonly productImagesRepo: Repository<ProductImage>,
     @InjectRepository(Brand)
     private readonly brandsRepo: Repository<Brand>,
     private readonly errorHandler: ErrorHandlerService,
@@ -23,7 +26,7 @@ export class ProductsService {
 
   public async create(dto: CreateProductDto): Promise<Product> {
     try {
-      const { brand_id, ...restDto } = dto;
+      const { brand_id, images = [], ...restDto } = dto;
       const existsBrand: Brand | null = await this.brandsRepo.findOne({
         where: { id: brand_id },
       });
@@ -32,8 +35,12 @@ export class ProductsService {
         ...restDto,
         brand: existsBrand,
         createdAt: new Date(),
+        images: images.map((image) =>
+          this.productImagesRepo.create({ url: image }),
+        ),
       });
-      return await this.productsRepo.save(newProduct);
+      const saved = await this.productsRepo.save(newProduct);
+      return saved;
     } catch (error) {
       this.errorHandler.handle(error, 'ProductsService.create');
     }
@@ -51,28 +58,32 @@ export class ProductsService {
         brand_id,
         minPrice,
         maxPrice,
+        is_active = true,
       } = searchProductsByDto;
 
       const qb = this.productsRepo
         .createQueryBuilder('products')
-        .innerJoin('products.brand', 'brands')
+        .innerJoinAndSelect('products.brand', 'brands')
+        .leftJoinAndSelect('products.images', 'images')
+        // Opcional: selecciona solo los campos que necesitas (sin usar AS)
         .select([
-          'products.id AS id',
-          'products.name AS name',
-          'products.description AS description',
-          'products.price AS price',
-          'products.slug AS slug',
-          'products.stock AS stock',
-          'products.sizes AS sizes',
-          'products.gender AS gender',
-          'products.is_active AS is_active',
-          'products.created_at AS created_at',
-          'brands.id AS brand_id',
-          'brands.name AS brand_name',
+          'products.id',
+          'products.name',
+          'products.description',
+          'products.price',
+          'products.slug',
+          'products.stock',
+          'products.sizes',
+          'products.gender',
+          'products.isActive',
+          'products.createdAt',
+          'brands.id',
+          'brands.name',
+          'images.id',
+          'images.url',
         ])
-        .where('products.is_active = :isActive', { isActive: true });
+        .where('products.isActive = :is_active', { is_active });
 
-      // Filtros opcionales dinámicos
       if (name) {
         qb.andWhere('products.name ILIKE :name', { name: `%${name}%` });
       }
@@ -90,7 +101,6 @@ export class ProductsService {
       }
 
       if (size) {
-        // Busca dentro de la columna array (text[]) de PostgreSQL
         qb.andWhere(':size = ANY(products.sizes)', { size });
       }
 
@@ -102,15 +112,12 @@ export class ProductsService {
         qb.andWhere('products.price <= :maxPrice', { maxPrice });
       }
 
-      // Total de registros que coinciden con los filtros (antes de paginar)
-      const total = await qb.getCount();
-
-      // Ordenamiento y paginación
-      const data = await qb
-        .orderBy('products.created_at', 'DESC')
-        .limit(limit)
-        .offset(skip)
-        .getRawMany();
+      // getManyAndCount() devuelve [data, total] en una sola llamada
+      const [data, total] = await qb
+        .orderBy('products.createdAt', 'DESC')
+        .take(limit) // IMPORTANTE: usar take/skip en lugar de limit/offset
+        .skip(skip)
+        .getManyAndCount();
 
       return {
         data,
@@ -124,31 +131,35 @@ export class ProductsService {
       this.errorHandler.handle(error, 'ProductsService.find');
     }
   }
-
   public async findOne(product_id: string): Promise<Product> {
     try {
-      const qb = this.productsRepo.createQueryBuilder('products');
-      qb.innerJoin('products.brand', 'brands');
-      qb.select([
-        'products.id AS id',
-        'products.name AS name',
-        'products.description AS description',
-        'products.price AS price',
-        'products.slug AS slug',
-        'products.stock AS stock',
-        'products.sizes AS sizes',
-        'products.gender AS gender',
-        'products.is_active AS is_active',
-        'products.created_at AS created_at',
-        'brands.id AS brand_id',
-        'brands.name AS brand_name',
-      ]);
-      qb.where('products.id =:product_id', { product_id: product_id });
-      const product = await qb.getRawOne();
+      const product = await this.productsRepo
+        .createQueryBuilder('products')
+        .innerJoinAndSelect('products.brand', 'brands')
+        .leftJoinAndSelect('products.images', 'images')
+        .select([
+          'products.id',
+          'products.name',
+          'products.description',
+          'products.price',
+          'products.slug',
+          'products.stock',
+          'products.sizes',
+          'products.gender',
+          'products.isActive',
+          'products.createdAt',
+          'brands.id',
+          'brands.name',
+          'images.id',
+          'images.url',
+        ])
+        .where('products.id = :product_id', { product_id })
+        .getOne();
+
       if (!product) throw new NotFoundException('Product not found');
       return product;
     } catch (error) {
-      this.errorHandler.handle(error, 'ProductsService.create');
+      this.errorHandler.handle(error, 'ProductsService.findOne');
     }
   }
 
@@ -164,12 +175,11 @@ export class ProductsService {
         ...product,
         ...updateProductDto,
         brand: existsBrand,
-        isActive: false,
         deletedAt: DateHelper.nowHondurasISO(new Date()),
         updatedAt: DateHelper.nowHondurasISO(new Date()),
       });
     } catch (error) {
-      this.errorHandler.handle(error, 'ProductsService.create');
+      this.errorHandler.handle(error, 'ProductsService.edit');
     }
   }
 
@@ -184,7 +194,7 @@ export class ProductsService {
         updatedAt: DateHelper.nowHondurasISO(new Date()),
       });
     } catch (error) {
-      this.errorHandler.handle(error, 'ProductsService.create');
+      this.errorHandler.handle(error, 'ProductsService.delete');
     }
   }
 
@@ -199,7 +209,7 @@ export class ProductsService {
         updatedAt: DateHelper.nowHondurasISO(new Date()),
       });
     } catch (error) {
-      this.errorHandler.handle(error, 'ProductsService.create');
+      this.errorHandler.handle(error, 'ProductsService.reactivate');
     }
   }
 }

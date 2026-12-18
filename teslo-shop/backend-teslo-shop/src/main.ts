@@ -10,7 +10,8 @@ export async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      forbidNonWhitelisted: true,
+      forbidNonWhitelisted: true, // n lugar de solo ignorar las propiedades extra, rechaza la petición con un error 400 Bad Request avisando qué propiedad no está permitida.
+      transform: true, // Convierte automáticamente los datos entrantes (que llegan como JSON plano o strings en el query)
     }),
   );
   await app.listen(process.env.BACKEND_TESLO_PORT ?? 3000);

@@ -1,5 +1,12 @@
-import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+} from 'class-validator';
 import { PaginationDto } from 'src/common/dtos';
 
 export class SearchProductsByDto extends PaginationDto {
@@ -34,4 +41,13 @@ export class SearchProductsByDto extends PaginationDto {
   @Min(0)
   @Type(() => Number)
   public maxPrice?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  public is_active?: boolean;
 }

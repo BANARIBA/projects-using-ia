@@ -36,7 +36,13 @@ export class CreateProductDto {
     @IsNotEmpty()
     public brand_id: string;
 
+    @IsOptional()
     @IsString({ each: true })
     @IsArray()
     public tags: string[];
+
+    @IsOptional()
+    @IsString({ each: true })
+    @IsArray()
+    public images?: string[];
 }

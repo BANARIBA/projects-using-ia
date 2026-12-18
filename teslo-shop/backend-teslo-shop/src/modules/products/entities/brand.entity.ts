@@ -1,11 +1,8 @@
 import {
   Column,
-  CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from 'typeorm';
 import { Product } from './product.entity';
 
@@ -24,19 +21,20 @@ export class Brand {
   })
   public isActive: boolean;
 
-  @CreateDateColumn({
+  @Column({
     name: 'created_at',
     type: 'timestamptz',
   })
   public createdAt: Date;
 
-  @UpdateDateColumn({
+  @Column({
     name: 'updated_at',
     type: 'timestamptz',
+    nullable: true,
   })
-  public updatedAt: Date;
+  public updatedAt: Date | null;
 
-  @DeleteDateColumn({
+  @Column({
     name: 'deleted_at',
     type: 'timestamptz',
     nullable: true,

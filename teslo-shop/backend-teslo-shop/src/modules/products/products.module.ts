@@ -7,10 +7,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Brand } from './entities/brand.entity';
 import { Product } from './entities/product.entity';
 import { CommonModule } from 'src/common/common.module';
+import { ProductImage } from './entities/product-image.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Brand, Product]),
+    TypeOrmModule.forFeature([Brand, Product, ProductImage]),
     CommonModule,
   ],
   controllers: [BrandsController, ProductsController],

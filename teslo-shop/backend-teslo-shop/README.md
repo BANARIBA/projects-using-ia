@@ -14,4 +14,4 @@
 - Start app: ```npm run start:dev```
 
 ### Seccion
-- 11
+- 11 ->  Query Runner
